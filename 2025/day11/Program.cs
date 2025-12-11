@@ -17,8 +17,7 @@ class PathCounts {
         return counts;
     }
 
-    // TODO: Implement proper operator!
-    public void AddAssign(PathCounts that) {
+    public void operator+=(PathCounts that) {
         this.numBoth += that.numBoth;
         this.numOnlyDac += that.numOnlyDac;
         this.numOnlyFft += that.numOnlyFft;
@@ -43,7 +42,7 @@ class PathCounts {
         return numBoth;
     }
 
-    public string ToString() {
+    public override string ToString() {
         return $"numBoth={numBoth}, numOnlyDac={numOnlyDac}, numOnlyFft={numOnlyFft}, numNeither={numNeither}";
     }
 }
@@ -74,7 +73,7 @@ class Solver {
         // If the graph contains cycles, this will cause a stack overflow, or more precisely, a stack memory exhaustion.
         PathCounts discoveredPaths = new();
         foreach (var peer in NextDevices[src]) {
-            discoveredPaths.AddAssign(ComputeRelevantPathsFrom(peer, cache));
+            discoveredPaths += ComputeRelevantPathsFrom(peer, cache);
         }
         if (src == "fft") {
             discoveredPaths.MarkFft();
@@ -83,7 +82,7 @@ class Solver {
             discoveredPaths.MarkDac();
         }
         cache[src] = discoveredPaths;
-        Console.WriteLine($"{src} sees {discoveredPaths.ToString()}");
+        Console.WriteLine($"{src} sees {discoveredPaths}");
         return discoveredPaths;
     }
 
