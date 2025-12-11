@@ -4,6 +4,50 @@ using System.Diagnostics;
 using System.Text;
 using System.Linq;
 
+class PathCounts {
+    private long numBoth, numOnlyDac, numOnlyFft, numNeither;
+
+    public PathCounts() {
+        numBoth = numOnlyDac = numOnlyFft = numNeither = 0;
+    }
+
+    public static PathCounts NewOut() {
+        PathCounts counts = new();
+        counts.numNeither = 1;
+        return counts;
+    }
+
+    // TODO: Implement proper operator!
+    public void AddAssign(PathCounts that) {
+        this.numBoth += that.numBoth;
+        this.numOnlyDac += that.numOnlyDac;
+        this.numOnlyFft += that.numOnlyFft;
+        this.numNeither += that.numNeither;
+    }
+
+    public void MarkFft() {
+        numBoth += numOnlyDac;
+        numOnlyDac = 0;
+        numOnlyFft += numNeither;
+        numNeither = 0;
+    }
+
+    public void MarkDac() {
+        numBoth += numOnlyFft;
+        numOnlyFft = 0;
+        numOnlyDac += numNeither;
+        numNeither = 0;
+    }
+
+    public long GetRelevant() {
+        return numBoth;
+    }
+
+    public string ToString() {
+        return $"numBoth={numBoth}, numOnlyDac={numOnlyDac}, numOnlyFft={numOnlyFft}, numNeither={numNeither}";
+    }
+}
+
 class Solver {
     private Dictionary<string, string[]> NextDevices = new();
 
@@ -17,22 +61,29 @@ class Solver {
         NextDevices.Add(device, sides[1].Split(' '));
     }
 
-    public int ComputeTotalPathsOut() {
-        Dictionary<string, int> cache = new();
-        cache.Add("out", 1);
-        return ComputeTotalPathsFrom("you", cache);
+    public long ComputeRelevantPaths() {
+        Dictionary<string, PathCounts> cache = new();
+        cache.Add("out", PathCounts.NewOut());
+        return ComputeRelevantPathsFrom("svr", cache).GetRelevant();
     }
 
-    private int ComputeTotalPathsFrom(string src, Dictionary<string, int> cache) {
+    private PathCounts ComputeRelevantPathsFrom(string src, Dictionary<string, PathCounts> cache) {
         if (cache.ContainsKey(src)) {
             return cache[src];
         }
         // If the graph contains cycles, this will cause a stack overflow, or more precisely, a stack memory exhaustion.
-        int discoveredPaths = 0;
+        PathCounts discoveredPaths = new();
         foreach (var peer in NextDevices[src]) {
-            discoveredPaths += ComputeTotalPathsFrom(peer, cache);
+            discoveredPaths.AddAssign(ComputeRelevantPathsFrom(peer, cache));
+        }
+        if (src == "fft") {
+            discoveredPaths.MarkFft();
+        }
+        if (src == "dac") {
+            discoveredPaths.MarkDac();
         }
         cache[src] = discoveredPaths;
+        Console.WriteLine($"{src} sees {discoveredPaths.ToString()}");
         return discoveredPaths;
     }
 
@@ -48,7 +99,7 @@ class Solver {
                 solver.ParseLine(line);
             }
         }
-        int numPaths = solver.ComputeTotalPathsOut();
-        Console.WriteLine($"Total number of paths from 'you' to 'out': {numPaths}");
+        long numPaths = solver.ComputeRelevantPaths();
+        Console.WriteLine($"Number of paths from 'svr' to 'out' via 'dac' and 'fft' in some order: {numPaths}");
     }
 }
