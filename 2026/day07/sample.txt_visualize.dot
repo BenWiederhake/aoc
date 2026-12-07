@@ -1,0 +1,16 @@
+digraph G{
+nB -> nA [label="0 FROM"];
+nC -> nD [label="1 FROM"];
+nG -> nH [label="2 FROM"];
+n_between_3 [shape="rect",label="B3",style="dashed,filled",fillcolor="#ffd"]; nF -> n_between_3; nC -> n_between_3 -> nSHOVEL;
+n_between_4 [shape="rect",label="B4",style="dashed,filled",fillcolor="#ffd"]; nE -> n_between_4; nB -> n_between_4 -> nD;
+nA[style="filled",fillcolor="#cfc"]
+nE[style="filled",fillcolor="#cfc"]
+nF[style="filled",fillcolor="#cfc"]
+nB[style="filled",fillcolor="#cfc"]
+nD[style="filled",fillcolor="#cfc"]
+nC[style="filled",fillcolor="#cfc"]
+nSHOVEL[style="filled",fillcolor="#cfc"]
+nSHOVEL[style="filled",fillcolor="#f22"]
+nX[style="filled",fillcolor="#f22"]
+}
